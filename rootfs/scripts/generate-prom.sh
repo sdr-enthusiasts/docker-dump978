@@ -7,9 +7,17 @@
 OUT=/run/skyaware978/stats.prom
 TMP=/run/skyaware978/stats.prom.tmp
 
+# same precedence as the dump978 service script
+SDR_GAIN="${DUMP978_SDR_GAIN:-${READSB_SDR_GAIN}}"
+
 function generate() {
-    if [[ -f "$GAIN_VALUE_FILE" ]]; then
-        echo "autogain_current_value $(cat "$GAIN_VALUE_FILE")"
+    if [[ "${SDR_GAIN,,}" == "autogain" ]]; then
+        if [[ -f "$GAIN_VALUE_FILE" ]]; then
+            echo "autogain_current_value $(cat "$GAIN_VALUE_FILE")"
+        fi
+    elif [[ "$SDR_GAIN" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+        # fixed gain: report it, not a gain file left over from an earlier autogain run
+        echo "autogain_current_value $SDR_GAIN"
     fi
 }
 
